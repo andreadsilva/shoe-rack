@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f0e9df" />
+    <title>shoe-rack · Andy e Fra</title>
+    <link rel="stylesheet" href="stile.css" />
+    <script src="dati.js" defer></script>
+    <script src="descrizioni.js" defer></script>
+    <script src="collezione.js" defer></script>
+    <script src="collegamento.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#collezione">Vai alla collezione</a>
+    <header class="barra vetro">
+      <a class="marchio" href="#collezione"
+        >shoe-rack<span>Andy &amp; Fra</span></a
+      >
+      <nav aria-label="Sezioni">
+        <a href="#registro">Registro</a><a href="#consigli">Consigli</a>
+      </nav>
+      <button id="collega-android" class="piccolo" type="button">
+        Collega dispositivi
+      </button>
+    </header>
+    <main>
+      <section id="collezione" class="collezione" aria-label="Le due scarpiere">
+        <div class="collezione-tools">
+          <label class="sr" for="cerca">Cerca una scarpa</label
+          ><input
+            id="cerca"
+            type="search"
+            placeholder="Cerca nella collezione"
+            autocomplete="off"
+          />
+          <button data-dialog="aggiungi" class="piccolo" type="button">
+            <span aria-hidden="true">＋</span> Aggiungi scarpa
+          </button>
+        </div>
+        <p class="istruzione">
+          Trascina un paio sull’altro lato per registrare uno scambio avvenuto.
+        </p>
+        <div id="scarpieri" class="scarpieri"></div>
+        <p id="avviso" role="status"></p>
+      </section>
+      <div class="contenuto">
+        <section id="registro" class="sezione">
+          <div class="titolo">
+            <div>
+              <p class="soprattitolo">La vostra collezione, nel tempo</p>
+              <h1>Registro degli scambi</h1>
+            </div>
+            <button id="nuovo-scambio" type="button">
+              Registra scambio <span aria-hidden="true">＋</span>
+            </button>
+          </div>
+          <div id="storico"></div>
+          <p class="nota">
+            Le modifiche sono salvate in questo browser. Collega i dispositivi
+            per condividerle.
+          </p>
+          <details id="conflitti" hidden>
+            <summary>Registrazioni da verificare</summary>
+            <ul id="conflitti-lista"></ul>
+          </details>
+        </section>
+        <section id="consigli" class="sezione">
+          <div class="titolo">
+            <div>
+              <p class="soprattitolo">Per il prossimo incontro</p>
+              <h2>Da tenere a mente</h2>
+            </div>
+            <label class="sr" for="stagione">Stagione dei consigli</label
+            ><select id="stagione">
+              <option value="freddo">Autunno / inverno</option>
+              <option value="caldo">Primavera / estate</option>
+              <option value="neutro">Tutte le stagioni</option>
+            </select>
+          </div>
+          <div id="consigli-lista" class="consigli"></div>
+          <p class="nota">
+            Preferenze di Fra da raccogliere. Con durate sconosciute l’equità
+            temporale è da verificare.
+          </p>
+        </section>
+        <section id="regole" class="sezione">
+          <div class="titolo">
+            <h2>Le vostre regole</h2>
+            <button data-dialog="regola" type="button">
+              Aggiungi regola <span aria-hidden="true">＋</span>
+            </button>
+          </div>
+          <div id="regole-lista"></div>
+        </section>
+        <footer>
+          <span>shoe-rack · Andy &amp; Fra</span
+          ><button id="esporta" class="testo" type="button">
+            Esporta collezione e registro
+          </button>
+        </footer>
+      </div>
+    </main>
+    <dialog id="scheda" aria-labelledby="scheda-titolo">
+      <form method="dialog" class="dialog-head">
+        <h2 id="scheda-titolo"></h2>
+        <button class="close" aria-label="Chiudi scheda">×</button>
+      </form>
+      <div id="scheda-corpo" class="dialog-body"></div>
+    </dialog>
+    <dialog id="aggiungi" aria-labelledby="aggiungi-titolo">
+      <form method="dialog" class="dialog-head">
+        <h2 id="aggiungi-titolo">Aggiungi una scarpa</h2>
+        <button class="close" aria-label="Chiudi">×</button>
+      </form>
+      <form id="form-scarpa" class="dialog-body campi">
+        <label>Nome<input name="nome" required maxlength="100" /></label>
+        <label
+          >Descrizione<textarea
+            name="descrizione"
+            maxlength="1600"
+            rows="3"
+          ></textarea>
+        </label>
+        <div class="due">
+          <label
+            >Scarpiera<select name="persona">
+              <option value="andy">Andy</option>
+              <option value="fra">Fra</option>
+            </select></label
+          ><label
+            >Fascia di valore<select name="valore">
+              <option value="1">Base</option>
+              <option value="2">Intermedia</option>
+              <option value="3">Alta</option>
+            </select></label
+          >
+        </div>
+        <label
+          >Calore<select name="calore">
+            <option value="medio">Intermedio</option>
+            <option value="fresco">Leggera</option>
+            <option value="caldo">Calda</option>
+          </select></label
+        >
+        <label
+          >Foto<input
+            id="foto-nuova"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+        /></label>
+        <label
+          >Ultimo scambio, se conosciuto<input name="data" type="date"
+        /></label>
+        <p id="scarpa-errore" role="alert"></p>
+        <button class="primario" type="submit">Aggiungi alla collezione</button>
+      </form>
+    </dialog>
+    <dialog id="scambio" aria-labelledby="scambio-titolo">
+      <form method="dialog" class="dialog-head">
+        <h2 id="scambio-titolo">Registra uno scambio avvenuto</h2>
+        <button class="close" aria-label="Chiudi registrazione">×</button>
+      </form>
+      <form id="form-scambio" class="dialog-body campi">
+        <p>
+          Indica i paia che vi siete già scambiati. La conferma aggiorna
+          entrambe le scarpiere e il registro.
+        </p>
+        <div class="due">
+          <label
+            >Da Andy a Fra<select id="scambio-andy" required></select></label
+          ><label
+            >Da Fra ad Andy<select id="scambio-fra" required></select
+          ></label>
+        </div>
+        <p id="vincolo-scambio" class="nota"></p>
+        <label
+          >Data dello scambio<input id="scambio-data" type="date" required
+        /></label>
+        <label id="accordo-fasce" class="check" hidden
+          ><input id="fasce-confermate" type="checkbox" />
+          <span id="accordo-fasce-testo"></span
+        ></label>
+        <label class="check"
+          ><input id="avvenuto" type="checkbox" required /> Confermo che lo
+          scambio è avvenuto.</label
+        >
+        <p id="scambio-errore" role="alert"></p>
+        <button class="primario" type="submit">Registra scambio</button>
+      </form>
+    </dialog>
+    <dialog id="regola" aria-labelledby="regola-titolo">
+      <form method="dialog" class="dialog-head">
+        <h2 id="regola-titolo">Aggiungi una regola</h2>
+        <button class="close" aria-label="Chiudi">×</button>
+      </form>
+      <form id="form-regola" class="dialog-body campi">
+        <label
+          >Tipo<select name="tipo" id="tipo-regola">
+            <option value="nota">Nota da considerare</option>
+            <option value="coppia">Coppia da scambiare insieme</option>
+            <option value="divieto">Abbinamento vietato</option>
+          </select></label
+        >
+        <label
+          >Regola<textarea
+            name="testo"
+            maxlength="1000"
+            required
+            rows="3"
+          ></textarea>
+        </label>
+        <div id="regola-paia" class="due" hidden>
+          <label>Primo paio<select name="a" id="regola-a"></select></label
+          ><label>Secondo paio<select name="b" id="regola-b"></select></label>
+        </div>
+        <p class="nota">
+          Le note compaiono nei consigli. Coppie fisse e divieti vengono
+          verificati nelle registrazioni.
+        </p>
+        <p id="regola-errore" role="alert"></p>
+        <button class="primario" type="submit">Salva regola</button>
+      </form>
+    </dialog>
+    <dialog id="collegamento" aria-labelledby="collegamento-titolo">
+      <form method="dialog" class="dialog-head">
+        <h2 id="collegamento-titolo">Collega i dispositivi</h2>
+        <button class="close" aria-label="Chiudi collegamento">×</button>
+      </form>
+      <div class="dialog-body campi">
+        <div id="peer-setup">
+          <label
+            >Rete<select id="peer-network">
+              <option value="lan">Stessa Wi-Fi</option>
+              <option value="internet">Internet (STUN di Google)</option>
+            </select></label
+          >
+          <p class="nota">
+            Scambiate invito e risposta nella vostra chat, tenendo aperta questa
+            pagina.
+          </p>
+          <div class="azioni">
+            <button id="peer-create" type="button">Crea invito</button
+            ><button id="peer-join" type="button">Rispondi a un invito</button>
+          </div>
+        </div>
+        <div id="peer-out" class="campi" hidden>
+          <label id="peer-local-label" for="peer-local">Codice da inviare</label
+          ><textarea id="peer-local" rows="3" readonly></textarea
+          ><button id="peer-copy" type="button">Copia codice</button>
+        </div>
+        <div id="peer-in" class="campi" hidden>
+          <label id="peer-remote-label" for="peer-remote">Codice ricevuto</label
+          ><textarea
+            id="peer-remote"
+            rows="3"
+            maxlength="65536"
+            spellcheck="false"
+          ></textarea
+          ><button id="peer-apply" type="button">Continua</button>
+        </div>
+        <p id="peer-status" role="status"></p>
+        <p id="peer-feedback" role="status"></p>
+        <p id="peer-transfer" class="nota" hidden>
+          Scarpe, scambi registrati e regole si sincronizzano automaticamente
+          finché il collegamento è aperto.
+        </p>
+        <button id="peer-reset" class="testo" type="button" hidden>
+          Interrompi collegamento
+        </button>
+      </div>
+    </dialog>
+    <noscript>Attiva JavaScript per aprire la collezione.</noscript>
+  </body>
+</html>

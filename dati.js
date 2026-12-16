@@ -1,4 +1,4 @@
-/* Inventario confermato al 1° dicembre 2026.
+/* Inventario confermato all’8 dicembre 2026.
    Le durate sono quelle dichiarate nel Registro scambi, non date di acquisto.
    o = ordine di anzianità: 4 oltre 3 mesi · 3 da 1 a 3 mesi · 2 meno di un mese
        1 appena scambiate · 0 sconosciuta
@@ -59,11 +59,11 @@ const PAIA_INIZIALI = [
     id: "j6-dmp",
     n: "Jordan 6 DMP",
     img: "shoe-06",
-    p: "andy",
+    p: "fra",
     v: 1,
     c: "caldo",
-    d: "1–3 mesi",
-    o: 3,
+    d: "dall’8 dic",
+    o: 1,
   },
   {
     id: "j11-dmp",
@@ -110,11 +110,11 @@ const PAIA_INIZIALI = [
     id: "af-clb",
     n: "Air Force Certified Lover Boy",
     img: "shoe-11",
-    p: "fra",
+    p: "andy",
     v: 1,
     c: "fresco",
-    d: null,
-    o: 0,
+    d: "dall’8 dic",
+    o: 1,
   },
   {
     id: "j1-pu",
@@ -150,11 +150,11 @@ const PAIA_INIZIALI = [
     id: "j4-bc",
     n: "Jordan 4 Black Cat",
     img: "shoe-15",
-    p: "fra",
+    p: "andy",
     v: 2,
     c: "caldo",
-    d: null,
-    o: 0,
+    d: "dall’8 dic",
+    o: 1,
   },
   {
     id: "j11-cg",
@@ -196,6 +196,7 @@ const COPPIE_FISSE = [
 ];
 
 const STORICO_INIZIALE = [
+  { giorno: "2026-12-08", andy: "j6-dmp", fra: ["j4-bc", "af-clb"] },
   { giorno: "2026-11-23", andy: "j3-bc", fra: "j3-wc" },
   { giorno: "2026-11-09", andy: "j11-cg", fra: "j11-dmp" },
   { giorno: "2026-11-01", andy: "j1-pu", fra: "j3-cg" },

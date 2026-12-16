@@ -441,11 +441,14 @@ nav a {
   background: #ffffff70;
   box-shadow: inset 0 1px 0 #fffd;
 }
-.riga-storico > div {
+.paio-storico {
   display: flex;
   align-items: center;
   gap: 12px;
   min-width: 0;
+}
+.paio-storico + .paio-storico {
+  margin-top: 12px;
 }
 .riga-storico img {
   width: 75px;
@@ -772,7 +775,7 @@ dd {
   .riga-storico time {
     grid-column: 1/-1;
   }
-  .riga-storico > div {
+  .paio-storico {
     flex-direction: column;
     align-items: start;
     gap: 7px;

@@ -4,7 +4,7 @@ const CALORE = { fresco: "Leggera", medio: "Intermedia", caldo: "Calda" };
 const CHIAVE = "shoe-rack:eventi:v2";
 const UUID = /^[0-9a-f-]{36}$/;
 const NOMI_ASSET = new Set(PAIA_INIZIALI.map((p) => p.img));
-const SEED = "scarpe-2026-12-01-v2";
+const SEED = "scarpe-2026-12-08-v2";
 const testo = (v, max) => typeof v === "string" && v.length <= max;
 const oggi = () =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(
@@ -71,7 +71,7 @@ function baseCollezione() {
     revisione: "iniziale",
   }));
   for (const h of STORICO_INIZIALE) {
-    for (const id of [h.andy, h.fra]) {
+    for (const id of [h.andy, h.fra].flat()) {
       const p = scarpe.find((p) => p.id === id);
       if (!p.ultimo || h.giorno > p.ultimo) p.ultimo = h.giorno;
     }

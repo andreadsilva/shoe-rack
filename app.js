@@ -92,26 +92,26 @@
         );
       })
       .join("");
-    el("storico").innerHTML = stato.storico
-      .map((h) => {
-        const a = perId(h.andy),
-          b = perId(h.fra);
+    const latoStorico = (ids, direzione) =>
+      "<div>" +
+      [ids].flat().map((id, i) => {
+        const paio = perId(id);
         return (
-          '<article class="riga-storico"><time datetime="' +
-          h.giorno +
-          '">' +
-          dataIt(h.giorno) +
-          "</time><div>" +
-          immagine(a) +
-          "<span><small>Andy → Fra</small>" +
-          esc(a.n) +
-          '</span></div><span class="scambio-segno" aria-hidden="true">⇄</span><div>' +
-          immagine(b) +
-          "<span><small>Fra → Andy</small>" +
-          esc(b.n) +
-          "</span></div></article>"
+          '<div class="paio-storico">' + immagine(paio) +
+          "<span>" + (i === 0 ? "<small>" + direzione + "</small>" : "") +
+          esc(paio.n) + "</span></div>"
         );
-      })
+      }).join("") +
+      "</div>";
+    el("storico").innerHTML = stato.storico
+      .map((h) =>
+        '<article class="riga-storico"><time datetime="' +
+        h.giorno + '">' + dataIt(h.giorno) + "</time>" +
+        latoStorico(h.andy, "Andy → Fra") +
+        '<span class="scambio-segno" aria-hidden="true">⇄</span>' +
+        latoStorico(h.fra, "Fra → Andy") +
+        "</article>"
+      )
       .join("");
     el("regole-lista").innerHTML = [
       [

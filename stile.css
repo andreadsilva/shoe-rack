@@ -325,6 +325,10 @@ nav a {
   min-height: 110px;
   padding: 8px 0;
 }
+/* Le Jordan 4 Bred hanno la punta rivolta dal lato opposto. */
+img[src="assets/shoes-small/shoe-18.webp"] {
+  scale: -1 1;
+}
 .shoe-stage img {
   width: 100%;
   height: clamp(80px, 10.5vw, 150px);

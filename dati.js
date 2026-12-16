@@ -1,4 +1,4 @@
-/* Inventario confermato all’8 dicembre 2026.
+/* Inventario confermato al 16 dicembre 2026.
    Le durate sono quelle dichiarate nel Registro scambi, non date di acquisto.
    o = ordine di anzianità: 4 oltre 3 mesi · 3 da 1 a 3 mesi · 2 meno di un mese
        1 appena scambiate · 0 sconosciuta
@@ -90,7 +90,7 @@ const PAIA_INIZIALI = [
     id: "j1-nl",
     n: "Jordan 1 New Love Mid",
     img: "shoe-09",
-    p: "fra",
+    p: "andy",
     v: 1,
     c: "medio",
     d: null,

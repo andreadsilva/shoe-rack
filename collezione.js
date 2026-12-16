@@ -4,7 +4,7 @@ const CALORE = { fresco: "Leggera", medio: "Intermedia", caldo: "Calda" };
 const CHIAVE = "shoe-rack:eventi:v2";
 const UUID = /^[0-9a-f-]{36}$/;
 const NOMI_ASSET = new Set(PAIA_INIZIALI.map((p) => p.img));
-const SEED = "scarpe-2026-12-08-v2";
+const SEED = "scarpe-2026-12-16-v2";
 const testo = (v, max) => typeof v === "string" && v.length <= max;
 const oggi = () =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(

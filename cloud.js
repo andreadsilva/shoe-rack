@@ -1,21 +1,35 @@
 (() => {
   const el = (id) => document.getElementById(id);
-  const chiave = "shoe-rack:firebase";
-  const form = el("login");
-  let config;
+  const chiave = "shoe-rack:raccolta";
+  const dalLink = () => location.hash.match(/^#raccolta=([a-f0-9]{64})$/)?.[1];
+  let memorizzata;
   try {
-    config = JSON.parse(localStorage.getItem(chiave) || "null");
+    memorizzata = localStorage.getItem(chiave);
   } catch {
-    el("stato-cloud").textContent =
-      "Impostazioni non leggibili. Riconfigura l’accesso.";
+    /* Il link funziona anche senza memoria locale. */
   }
+  const raccolta = dalLink() || memorizzata;
+  window.addEventListener("hashchange", () => {
+    if (dalLink() && dalLink() !== raccolta) location.reload();
+  });
+  if (!/^[a-f0-9]{64}$/.test(raccolta)) return;
+  const link = new URL(location.pathname, location.origin);
+  link.hash = "raccolta=" + raccolta;
+  el("copia-link").hidden = false;
+  el("copia-link").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(link.href);
+      el("copia-link").textContent = "Link copiato";
+    } catch {
+      prompt("Copia il link condiviso", link.href);
+    }
+  };
+  el("riprova").onclick = () => location.reload();
   const locali = Archivio.esporta();
-  let auth,
-    api,
+  let api,
     db,
     stop,
     connesso = false,
-    utente,
     attivo = false,
     occupato = false;
   let ricevuti = [];
@@ -26,15 +40,12 @@
     el("salvataggio").textContent = nota;
     messaggio(nota);
   }
-  function errore(err) {
-    const msg =
-      err.code === "auth/invalid-credential"
-        ? "Email o password errata."
-        : err.code?.startsWith("auth/")
-          ? "Accesso non riuscito. Controlla configurazione ed email."
-          : "Archivio non raggiungibile. Controlla la rete e i permessi Firebase.";
-    stato("Accesso richiesto", msg);
-    el("esci").hidden = false;
+  function errore() {
+    stato(
+      "Non connesso",
+      "Archivio non raggiungibile. Controlla la rete e riapri il link condiviso.",
+    );
+    el("riprova").hidden = false;
   }
   function mancanti() {
     const presenti = new Set(ricevuti.map((e) => e.id));
@@ -48,8 +59,7 @@
     stato(
       connesso ? "Condiviso" : "Offline",
       connesso
-        ? "Archivio condiviso · " +
-            utente.email +
+        ? "Chi ha il link può vedere e modificare la raccolta." +
             (n ? " · " + n + " modifiche solo su questo dispositivo." : "")
         : "Connessione interrotta. Attendi prima di salvare.",
     );
@@ -77,15 +87,9 @@
       }
     },
   };
-  function ascolta(user, app) {
-    utente = user;
-    form.hidden = true;
-    el("esci").hidden = false;
-    el("collega-android").hidden = true;
-    Archivio.attesa(true);
-    window.dispatchEvent(new Event("chiudi-peer"));
+  function ascolta(app) {
     const base = api.getDatabase(app);
-    db = api.ref(base, "scarpe/v3");
+    db = api.ref(base, "raccolte/" + raccolta);
     api.onValue(api.ref(base, ".info/connected"), (snap) => {
       connesso = snap.val() === true;
       riepilogo();
@@ -103,6 +107,11 @@
           });
           if (new Set(lista.map((e) => e.id)).size !== lista.length)
             throw Error();
+          if (!attivo) {
+            try {
+              localStorage.setItem(chiave, raccolta);
+            } catch {}
+          }
           ricevuti = lista;
           attivo = true;
           Archivio.collega(servizio, lista);
@@ -120,42 +129,34 @@
       },
     );
   }
-  async function avvia(c) {
+  async function avvia() {
     Archivio.attesa(true);
     el("collega-android").hidden = true;
     el("esci").hidden = false;
     stato("Connessione…", "Apertura dell’archivio condiviso…");
-    const [core, login, database] = await Promise.all(
-      ["app", "auth", "database"].map(
-        (n) => import(sdk + "firebase-" + n + ".js"),
+    const [core, database] = await Promise.all([
+      import(sdk + "firebase-app.js"),
+      import(sdk + "firebase-database.js"),
+    ]);
+    api = database;
+    ascolta(
+      core.initializeApp(
+        {
+          projectId: "shoe-rack-6e970",
+          databaseURL:
+            "https://shoe-rack-6e970-default-rtdb.europe-west1.firebasedatabase.app",
+        },
+        "shoe-rack",
       ),
     );
-    const app = core.initializeApp(c, "shoe-rack");
-    api = { ...login, ...database };
-    auth = api.getAuth(app);
-    await auth.authStateReady();
-    api.onAuthStateChanged(auth, (user) => {
-      if (user && !utente) ascolta(user, app);
-      if (!user && utente) {
-        stop?.();
-        location.reload();
-      }
-      if (!user && !utente)
-        stato(
-          "Accedi",
-          "Accedi per continuare oppure torna all’archivio locale.",
-        );
-    });
   }
-  el("esci").onclick = async () => {
-    if (
-      occupato &&
-      !confirm("Il salvataggio è ancora in corso. Uscire comunque?")
-    )
-      return;
+  el("esci").onclick = () => {
+    if (occupato) return messaggio("Attendi il completamento del salvataggio.");
     stop?.();
-    localStorage.removeItem(chiave);
-    if (auth) await api.signOut(auth);
+    try {
+      localStorage.removeItem(chiave);
+    } catch {}
+    history.replaceState(null, "", location.pathname);
     location.reload();
   };
   el("importa").onclick = async () => {
@@ -180,42 +181,5 @@
       messaggio(err.message);
     }
   };
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    const { email, password, ...c } = Object.fromEntries(new FormData(form));
-    if (
-      !/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebasedatabase\.app|firebaseio\.com)\/?$/.test(
-        c.databaseURL,
-      ) ||
-      !/^[a-z0-9-]+$/.test(c.projectId) ||
-      !/^AIza[\w-]+$/.test(c.apiKey)
-    ) {
-      el("configura").open = true;
-      return messaggio(
-        "Controlla ID progetto, chiave web e URL HTTPS del database Firebase.",
-      );
-    }
-    form.querySelector("button").disabled = true;
-    try {
-      if (!auth) {
-        locali.eventi = Archivio.esporta().eventi;
-        localStorage.setItem(chiave, JSON.stringify(c));
-        await avvia(c);
-      } else if (JSON.stringify(c) !== localStorage.getItem(chiave)) {
-        return messaggio(
-          "Per cambiare progetto esci e torna all’archivio locale.",
-        );
-      }
-      await api.signInWithEmailAndPassword(auth, email, password);
-    } catch (err) {
-      errore(err);
-    } finally {
-      form.elements.password.value = "";
-      form.querySelector("button").disabled = false;
-    }
-  };
-  if (config) {
-    for (const [k, v] of Object.entries(config)) form.elements[k].value = v;
-    avvia(config).catch(errore);
-  } else el("configura").open = true;
+  avvia().catch(errore);
 })();

@@ -8,13 +8,13 @@
     />
     <meta name="theme-color" content="#f0e9df" />
     <title>shoe-rack · Andy e Fra</title>
-    <link rel="stylesheet" href="stile.css" />
+    <link rel="stylesheet" href="stile.css?v=link1" />
     <script src="dati.js" defer></script>
     <script src="descrizioni.js" defer></script>
-    <script src="collezione.js" defer></script>
-    <script src="collegamento.js" defer></script>
-    <script src="app.js" defer></script>
-    <script src="cloud.js" defer></script>
+    <script src="collezione.js?v=link1" defer></script>
+    <script src="collegamento.js?v=link1" defer></script>
+    <script src="app.js?v=link1" defer></script>
+    <script src="cloud.js?v=link1" defer></script>
   </head>
   <body>
     <a class="skip" href="#collezione">Vai alla collezione</a>
@@ -311,53 +311,13 @@
       </form>
       <div class="dialog-body campi">
         <p id="stato-cloud" role="status">
-          Le modifiche restano su questo dispositivo finché non accedi.
+          Le modifiche restano su questo dispositivo. Apri il link condiviso per
+          sincronizzare le due scarpiere.
         </p>
-        <form id="login" class="campi" method="post">
-          <details id="configura">
-            <summary>Configura Firebase</summary>
-            <p class="nota">
-              Usa lo stesso progetto gratuito su entrambi i dispositivi.
-              <a href="firebase.html" target="_blank" rel="noopener"
-                >Guida alla configurazione</a
-              >
-            </p>
-            <label
-              >ID progetto<input
-                required
-                name="projectId"
-                placeholder="shoe-rack-12345"
-            /></label>
-            <label
-              >URL Realtime Database<input
-                required
-                type="url"
-                name="databaseURL"
-                placeholder="https://…firebasedatabase.app"
-            /></label>
-            <label
-              >Chiave API web pubblica<input
-                required
-                name="apiKey"
-                autocomplete="off"
-            /></label>
-          </details>
-          <label
-            >Email<input
-              required
-              type="email"
-              name="email"
-              autocomplete="username"
-          /></label>
-          <label
-            >Password<input
-              required
-              type="password"
-              name="password"
-              autocomplete="current-password"
-          /></label>
-          <button class="primario">Accedi</button>
-        </form>
+        <button class="primario" id="copia-link" hidden>
+          Copia link condiviso
+        </button>
+        <button id="riprova" hidden>Riprova</button>
         <button id="importa" hidden>Aggiungi le registrazioni locali</button>
         <button id="esci" hidden>Esci e torna all’archivio locale</button>
         <button id="collega-android">

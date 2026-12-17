@@ -1,10 +1,10 @@
 {
   "rules": {
-    "scarpe": {
-      "v3": {
-        ".read": "auth != null && (auth.uid === 'UID_ANDY' || auth.uid === 'UID_FRA')",
+    "raccolte": {
+      "SOSTITUIRE_CON_ID_PRIVATO": {
+        ".read": true,
         "$evento": {
-          ".write": "auth != null && (auth.uid === 'UID_ANDY' || auth.uid === 'UID_FRA') && !data.exists() && newData.exists()",
+          ".write": "!data.exists() && newData.exists()",
           ".validate": "$evento.matches(/^e[0-9]{8}$/) && newData.isString() && newData.val().length <= 400000"
         }
       }

@@ -14,6 +14,7 @@
     <script src="collezione.js" defer></script>
     <script src="collegamento.js" defer></script>
     <script src="app.js" defer></script>
+    <script src="cloud.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#collezione">Vai alla collezione</a>
@@ -24,8 +25,8 @@
       <nav aria-label="Sezioni">
         <a href="#registro">Registro</a><a href="#consigli">Consigli</a>
       </nav>
-      <button id="collega-android" class="piccolo" type="button">
-        Collega dispositivi
+      <button id="archivio" data-dialog="accesso" class="piccolo" type="button">
+        Archivio locale
       </button>
     </header>
     <main>
@@ -61,8 +62,9 @@
           </div>
           <div id="storico"></div>
           <p class="nota">
-            Le modifiche sono salvate in questo browser. Collega i dispositivi
-            per condividerle.
+            <span id="salvataggio" role="status"
+              >Salvato su questo dispositivo.</span
+            >
           </p>
           <details id="conflitti" hidden>
             <summary>Registrazioni da verificare</summary>
@@ -84,8 +86,7 @@
           </div>
           <div id="consigli-lista" class="consigli"></div>
           <p class="nota">
-            Preferenze di Fra da raccogliere. Con durate sconosciute l’equità
-            temporale è da verificare.
+            Con durate sconosciute l’equità temporale è da verificare.
           </p>
         </section>
         <section id="regole" class="sezione">
@@ -95,6 +96,9 @@
               Aggiungi regola <span aria-hidden="true">＋</span>
             </button>
           </div>
+          <button class="testo" type="button" data-dialog="profili">
+            Modifica profili, preferenze e criteri
+          </button>
           <div id="regole-lista"></div>
         </section>
         <footer>
@@ -134,6 +138,7 @@
             </select></label
           ><label
             >Fascia di valore<select name="valore">
+              <option value="">Sconosciuta</option>
               <option value="1">Base</option>
               <option value="2">Intermedia</option>
               <option value="3">Alta</option>
@@ -156,8 +161,24 @@
         <label
           >Ultimo scambio, se conosciuto<input name="data" type="date"
         /></label>
+        <label
+          >Durata indicativa, se manca la data<input
+            name="durata"
+            maxlength="80"
+            placeholder="Es. oltre 3 mesi"
+        /></label>
+        <label class="check"
+          ><input type="checkbox" name="specchio" />Specchia foto in
+          orizzontale</label
+        >
+        <label class="check"
+          ><input type="checkbox" name="nascondi" />Rimuovi foto</label
+        >
         <p id="scarpa-errore" role="alert"></p>
-        <button class="primario" type="submit">Aggiungi alla collezione</button>
+        <button class="primario" type="submit">Salva scarpa</button
+        ><button type="button" class="elimina" id="rimuovi-scarpa">
+          Elimina scarpa
+        </button>
       </form>
     </dialog>
     <dialog id="scambio" aria-labelledby="scambio-titolo">
@@ -170,13 +191,11 @@
           Indica i paia che vi siete già scambiati. La conferma aggiorna
           entrambe le scarpiere e il registro.
         </p>
-        <div class="due">
-          <label
-            >Da Andy a Fra<select id="scambio-andy" required></select></label
-          ><label
-            >Da Fra ad Andy<select id="scambio-fra" required></select
-          ></label>
+        <div class="due gruppi">
+          <fieldset id="scambio-andy"></fieldset>
+          <fieldset id="scambio-fra"></fieldset>
         </div>
+        <label>Nota facoltativa<input id="nota-giro" maxlength="500" /></label>
         <p id="vincolo-scambio" class="nota"></p>
         <label
           >Data dello scambio<input id="scambio-data" type="date" required
@@ -190,7 +209,10 @@
           scambio è avvenuto.</label
         >
         <p id="scambio-errore" role="alert"></p>
-        <button class="primario" type="submit">Registra scambio</button>
+        <button class="primario" type="submit">Salva scambio</button
+        ><button type="button" class="elimina" id="rimuovi-giro">
+          Elimina scambio
+        </button>
       </form>
     </dialog>
     <dialog id="regola" aria-labelledby="regola-titolo">
@@ -223,8 +245,125 @@
           verificati nelle registrazioni.
         </p>
         <p id="regola-errore" role="alert"></p>
-        <button class="primario" type="submit">Salva regola</button>
+        <button class="primario" type="submit">Salva regola</button
+        ><button type="button" class="elimina" id="rimuovi-regola">
+          Elimina regola
+        </button>
       </form>
+    </dialog>
+    <dialog id="profili" aria-labelledby="titolo-profili">
+      <form method="dialog" class="dialog-head">
+        <h2 id="titolo-profili">Profili e criteri</h2>
+        <button class="close" aria-label="Chiudi">×</button>
+      </form>
+      <form id="form-profili" class="dialog-body campi">
+        <div class="due">
+          <label
+            >Prima persona<input name="andy" required maxlength="40" /></label
+          ><label
+            >Luogo<input name="luogoAndy" required maxlength="40"
+          /></label>
+        </div>
+        <label
+          >Preferenze della prima persona<textarea
+            name="preferenzeAndy"
+            maxlength="500"
+          ></textarea>
+        </label>
+        <div class="due">
+          <label
+            >Seconda persona<input name="fra" required maxlength="40" /></label
+          ><label>Luogo<input name="luogoFra" required maxlength="40" /></label>
+        </div>
+        <label
+          >Preferenze della seconda persona<textarea
+            name="preferenzeFra"
+            maxlength="500"
+          ></textarea>
+        </label>
+        <label
+          >Stagione predefinita<select name="stagione">
+            <option value="auto">Automatica</option>
+            <option value="freddo">Autunno / inverno</option>
+            <option value="caldo">Primavera / estate</option>
+            <option value="neutro">Tutte</option>
+          </select></label
+        >
+        <label
+          >Differenza massima per scambi facoltativi<select name="distanza">
+            <option value="0">Stessa fascia</option>
+            <option value="1">Una fascia</option>
+            <option value="2">Due fasce</option>
+          </select></label
+        >
+        <label class="check"
+          ><input type="checkbox" name="estremi" />Vieta gli scambi tra scarpe
+          leggere e calde</label
+        >
+        <p role="alert" id="profili-errore"></p>
+        <button class="primario">Salva preferenze</button>
+      </form>
+    </dialog>
+    <dialog id="accesso" aria-labelledby="titolo-accesso">
+      <form method="dialog" class="dialog-head">
+        <h2 id="titolo-accesso">Archivio condiviso</h2>
+        <button class="close" aria-label="Chiudi">×</button>
+      </form>
+      <div class="dialog-body campi">
+        <p id="stato-cloud" role="status">
+          Le modifiche restano su questo dispositivo finché non accedi.
+        </p>
+        <form id="login" class="campi" method="post">
+          <details id="configura">
+            <summary>Configura Firebase</summary>
+            <p class="nota">
+              Usa lo stesso progetto gratuito su entrambi i dispositivi.
+              <a href="firebase.html" target="_blank" rel="noopener"
+                >Guida alla configurazione</a
+              >
+            </p>
+            <label
+              >ID progetto<input
+                required
+                name="projectId"
+                placeholder="shoe-rack-12345"
+            /></label>
+            <label
+              >URL Realtime Database<input
+                required
+                type="url"
+                name="databaseURL"
+                placeholder="https://…firebasedatabase.app"
+            /></label>
+            <label
+              >Chiave API web pubblica<input
+                required
+                name="apiKey"
+                autocomplete="off"
+            /></label>
+          </details>
+          <label
+            >Email<input
+              required
+              type="email"
+              name="email"
+              autocomplete="username"
+          /></label>
+          <label
+            >Password<input
+              required
+              type="password"
+              name="password"
+              autocomplete="current-password"
+          /></label>
+          <button class="primario">Accedi</button>
+        </form>
+        <button id="importa" hidden>Aggiungi le registrazioni locali</button>
+        <button id="esci" hidden>Esci e torna all’archivio locale</button>
+        <button id="collega-android">
+          Collega direttamente due dispositivi
+        </button>
+      </div>
     </dialog>
     <dialog id="collegamento" aria-labelledby="collegamento-titolo">
       <form method="dialog" class="dialog-head">

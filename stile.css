@@ -326,7 +326,7 @@ nav a {
   padding: 8px 0;
 }
 /* Le Jordan 4 Bred hanno la punta rivolta dal lato opposto. */
-img[src="assets/shoes-small/shoe-18.webp"] {
+img.specchio {
   scale: -1 1;
 }
 .shoe-stage img {
@@ -853,5 +853,63 @@ dd {
   .consiglio,
   .riga-storico {
     background: #f4f6f8;
+  }
+}
+
+.gruppi fieldset {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #71809155;
+  border-radius: 14px;
+  max-height: 34vh;
+  overflow: auto;
+}
+.gruppi legend {
+  font-weight: 600;
+}
+.gruppi .check {
+  font-size: 0.86rem;
+  padding: 6px 0;
+}
+.gruppi input {
+  flex-shrink: 0;
+}
+.elimina {
+  color: #962e20;
+  background: transparent;
+}
+.riga-storico .azioni {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.azioni button,
+.regola button {
+  padding: 7px 14px;
+}
+#configura label {
+  margin-top: 12px;
+}
+#configura a {
+  text-decoration: underline;
+}
+#configura summary {
+  cursor: pointer;
+}
+#stato-cloud {
+  overflow-wrap: anywhere;
+}
+#regole-lista {
+  margin-top: 16px;
+}
+@media (max-width: 600px) {
+  .gruppi.due {
+    grid-template-columns: 1fr;
+  }
+  .gruppi fieldset {
+    max-height: 24vh;
   }
 }

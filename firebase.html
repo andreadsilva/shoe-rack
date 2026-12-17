@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Attiva l’archivio condiviso · shoe-rack</title>
+    <link rel="stylesheet" href="stile.css" />
+    <style>
+      main {
+        max-width: 720px;
+        margin: 3rem auto;
+        padding: 1rem;
+        line-height: 1.55;
+      }
+      h1 {
+        font-size: 2rem;
+      }
+      h2 {
+        font-size: 1.3rem;
+        margin: 2rem 0 0.4rem;
+      }
+      a {
+        text-decoration: underline;
+      }
+      textarea {
+        width: 100%;
+        font: 13px monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="./">← Torna a shoe-rack</a>
+      <h1>Un archivio per due</h1>
+      <p>
+        Una sola persona configura Firebase. Entrambi potrete poi usare il sito
+        con la vostra email e password. Restate su
+        <a
+          href="https://firebase.google.com/docs/projects/billing/firebase-pricing-plans"
+          >Spark</a
+        >, senza associare un conto di fatturazione. Esaurita la quota gratuita
+        il servizio può sospendersi.
+      </p>
+      <h2>1. Crea un progetto gratuito</h2>
+      <p>
+        Apri la
+        <a
+          href="https://console.firebase.google.com/"
+          target="_blank"
+          rel="noopener"
+          >console Firebase</a
+        >
+        e crea un progetto dedicato a shoe-rack. Puoi disattivare Analytics.
+        Nella panoramica registra un’app Web senza attivare Hosting. Conserva i
+        valori pubblici <b>projectId</b> e <b>apiKey</b> della configurazione
+        web.
+      </p>
+      <h2>2. Crea i due accessi</h2>
+      <p>
+        In Authentication → Metodo di accesso attiva Email/Password. In Utenti
+        aggiungi i due account con password distinte. Copia i rispettivi UID qui
+        sotto per preparare le regole. Gli UID restano in questa pagina.
+      </p>
+      <div class="campi">
+        <label>UID di Andy<input id="andy" autocomplete="off" /></label>
+        <label>UID di Fra<input id="fra" autocomplete="off" /></label>
+        <label
+          >Regole per il database<textarea
+            id="regole"
+            rows="12"
+            readonly
+            placeholder="Inserisci due UID differenti"
+          ></textarea>
+        </label>
+        <button id="copia" disabled>Copia regole</button>
+      </div>
+      <h2>3. Proteggi il database</h2>
+      <p>
+        In Realtime Database crea un database in Europa in modalità bloccata.
+        Apri Regole, sostituisci il contenuto con le regole generate sopra e
+        pubblicale. Copia l’URL del database dalla scheda Dati. Non attivare
+        Cloud Storage. Le foto vengono ridotte e salvate direttamente nel
+        database.
+      </p>
+      <h2>4. Connetti i dispositivi</h2>
+      <p>
+        Su ciascun dispositivo apri Archivio locale → Configura Firebase.
+        Inserisci gli stessi tre valori pubblici (ID progetto, URL database e
+        chiave API web), poi accedi con il tuo account. Per cambiare progetto
+        esci dall’archivio. Non inserire chiavi private o credenziali
+        amministrative.
+      </p>
+      <p>
+        Il catalogo di partenza è pubblico. Le modifiche condivise restano nel
+        database riservato. Se hai registrazioni nel browser, usa “Aggiungi
+        registrazioni locali” dopo l’accesso. I dati locali restano separati.
+        Esporta una copia prima di importare da più dispositivi. Le eliminazioni
+        rimuovono i dati dalla vista, ma la cronologia delle modifiche resta nel
+        database.
+      </p>
+      <script>
+        const campi = document.querySelectorAll("input"),
+          area = document.querySelector("textarea"),
+          button = document.querySelector("button");
+        fetch("database.rules.json")
+          .then((r) => r.text())
+          .then((template) => {
+            function aggiorna() {
+              const [a, b] = Array.from(campi, (c) => c.value.trim());
+              const valido =
+                a !== b &&
+                [a, b].every((v) => /^[a-zA-Z0-9_-]{10,128}$/.test(v));
+              area.value = valido
+                ? template.replaceAll("UID_ANDY", a).replaceAll("UID_FRA", b)
+                : "";
+              button.disabled = !valido;
+              button.textContent = "Copia regole";
+            }
+            campi.forEach((c) => (c.oninput = aggiorna));
+            aggiorna();
+            button.onclick = async () => {
+              area.select();
+              try {
+                await navigator.clipboard.writeText(area.value);
+                button.textContent = "Regole copiate";
+              } catch {
+                button.textContent = "Copia il testo selezionato";
+              }
+            };
+          })
+          .catch(
+            () =>
+              (area.placeholder =
+                "Regole non disponibili. Ricarica la pagina."),
+          );
+      </script>
+    </main>
+  </body>
+</html>

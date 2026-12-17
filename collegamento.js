@@ -30,6 +30,7 @@ function preparaCollegamento() {
   }
 
   function apri() {
+    if (Archivio.condiviso) return;
     if (!supportato) {
       el("peer-setup").hidden = true;
       stato(
@@ -142,6 +143,7 @@ function preparaCollegamento() {
   }
 
   async function inviaArchivio(corrente) {
+    if (Archivio.condiviso) return;
     const canale = corrente?.canale;
     if (sessione !== corrente || canale?.readyState !== "open") return;
     const testo = JSON.stringify(Archivio.esporta());
@@ -388,7 +390,12 @@ function preparaCollegamento() {
   }
 
   bottone.addEventListener("click", apri);
-  window.addEventListener("collezione-cambiata", accodaInvio);
+  window.addEventListener("chiudi-peer", () =>
+    ripristina("Connessione diretta chiusa."),
+  );
+  window.addEventListener("collezione-cambiata", () => {
+    if (!Archivio.condiviso) accodaInvio();
+  });
   el("peer-create").addEventListener("click", creaInvito);
   el("peer-join").addEventListener("click", preparaRisposta);
   el("peer-apply").addEventListener("click", applicaCodice);
